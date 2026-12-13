@@ -34,8 +34,7 @@ namespace coupling
 
 /**
  * @class sphereHeatTransfer
- * @brief Computes convective and radiative heat transfer for spherical 
- *        particles.
+ * @brief Computes convective heat transfer for spherical particles.
  *
  * @details 
  * This class executes the core physics of heat exchange between the 
@@ -44,15 +43,6 @@ namespace coupling
  *   (e.g., Ranz-Marshall).
  *   The resulting source terms (Su, Sp) are the ONLY contribution this class
  *   makes to the fluid energy equation.
- * - Radiation: Implements a neighbourhood-averaged radiation model between
- *   solid particles. The carrier fluid is treated as radiatively transparent
- *   - it never emits or absorbs radiation, so radiative exchange affects
- *   only QpRad (the heat absorbed by each particle) and is deliberately kept
- *   out of Su/Sp. The "environment" temperature driving this exchange blends
- *   the local fluid temperature and the neighbourhood-averaged particle
- *   temperature purely as a numerical proxy for particles that are not
- *   individually resolved within the radiation cut-off radius; it does not
- *   imply the fluid itself participates energetically.
  *
  * @note This class uses C++ Templates to resolve the Nusselt model at 
  * compile-time, avoiding the overhead of virtual function calls inside the 
@@ -101,16 +91,9 @@ public:
         // --- Core physics routine ---
 
         /**
-         * @brief Core mathematical function to calculate convection and 
-         * radiation forces.
-         * @details Evaluates particle heat fluxes and distributes ONLY the
+         * @brief Core mathematical function to calculate convection.
+         * @details Evaluates particle heat fluxes and distributes the
          * convective source terms (Su, Sp) back onto the Eulerian fluid mesh.
-         * Radiative exchange is computed as well, but is returned exclusively
-         * through QpRad and never contributes to Su/Sp - the fluid is
-         * radiatively transparent and must have zero net energy exchange
-         * through this mechanism. See the "Radiation Calculation" comment
-         * block inside calculateHeatTransfer(), in sphereHeatTransfer.C,
-         * for the physical modelling assumptions behind this split.
          * 
          * @param fluidVelocity Interpolated fluid velocity at particle centers.
          * @param parVelocity Discrete particle velocity.
@@ -118,13 +101,6 @@ public:
          * @param parTemperature Discrete particle temperature.
          * @param cellDistribution Operator mapping discrete data to mesh cells.
          * @param Qp [OUT] Convective heat flux injected into particles.
-         * @param emissivity Discrete particle emissivity.
-         * @param radSumTemp Sum of neighboring particle temperatures.
-         * @param radNumPrt Number of neighbors contributing to radiation.
-         * @param QpRad [OUT] Radiative heat flux injected into particles. This
-         * is the ONLY output of the radiation calculation; it is consumed by
-         * the DEM-side particle temperature integrator and never reaches the
-         * fluid energy equation.
          */
         void calculateHeatTransfer(
             const fluidAveraging&           fluidVelocity,
@@ -132,11 +108,7 @@ public:
             const Plus::realProcCMField&    diameter,
             const Plus::realProcCMField&    parTemperature,
             const distributionBase&         cellDistribution,  
-            Plus::realProcCMField&          Qp,                    
-            const Plus::realProcCMField&    emissivity,            
-            const Plus::realProcCMField&    radSumTemp,            
-            const Plus::uint32ProcCMField&  radNumPrt,             
-            Plus::realProcCMField&          QpRad) override;
+            Plus::realProcCMField&          Qp) override;
 
 }; 
 

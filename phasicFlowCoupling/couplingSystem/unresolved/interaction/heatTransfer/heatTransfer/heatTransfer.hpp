@@ -151,10 +151,6 @@ public:
          * @param parTemperature Particle temperature array.
          * @param cellDistribution Mapping object for distribution.
          * @param Qp            [OUT] Computed convective heat rate array.
-         * @param emissivity    Particle emissivity array.
-         * @param radSumTemp    Sum of neighboring temperatures for radiation.
-         * @param radNumPrt     Number of neighbors considered in radiation.
-         * @param QpRad         [OUT] Computed radiative heat rate array.
          */
         virtual void calculateHeatTransfer(
             const fluidAveraging&           fluidVelocity,
@@ -162,11 +158,7 @@ public:
             const Plus::realProcCMField&    diameter,
             const Plus::realProcCMField&    parTemperature,
             const distributionBase&         cellDistribution,  
-            Plus::realProcCMField&          Qp,
-            const Plus::realProcCMField&    emissivity,
-            const Plus::realProcCMField&    radSumTemp,
-            const Plus::uint32ProcCMField&  radNumPrt,
-            Plus::realProcCMField&          QpRad) = 0;
+            Plus::realProcCMField&          Qp) = 0;
 
         static uniquePtr<heatTransfer> create(
             const unresolvedCouplingSystem& uCS, 

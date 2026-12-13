@@ -50,7 +50,7 @@ private:
 
         // --- Interaction models & managers ---
 
-        /// @brief Convective + radiative heat interaction manager.
+        /// @brief Convective heat interaction manager.
         heatInteraction             heatInteraction_;
 
         /// True when heatInteraction_ needs distribution weights beyond
@@ -64,18 +64,6 @@ private:
 
         /// Convective heat source [W].
         Plus::realProcCMField       fluidHeatSourceConv_;
-
-        /// Radiative heat source [W].
-        Plus::realProcCMField       fluidHeatSourceRad_;
-
-        /// Particle surface emissivity [-].
-        Plus::realProcCMField       emissivity_;
-
-        /// Sum of neighbouring particle temperatures [K].
-        Plus::realProcCMField       radSumTemp_;
-
-        /// Number of radiating neighbours [-].
-        Plus::uint32ProcCMField     radNumPrt_;
 
         // PFP (Particle-Fluid-Particle) pipeline fields
 
@@ -232,12 +220,6 @@ public:
         Plus::realProcCMField& fluidHeatSourceConv()
         {
             return fluidHeatSourceConv_;
-        }
-        
-        inline
-        Plus::realProcCMField& fluidHeatSourceRad()
-        {
-            return fluidHeatSourceRad_;
         }
         
         inline
