@@ -132,11 +132,7 @@ void heatInteraction::calculateCoupling(
     const solidAveraging&           parVelocity,
     const Plus::realProcCMField&    dp,
     const Plus::realProcCMField&    Tp,
-    Plus::realProcCMField&          Qp,
-    const Plus::realProcCMField&    emissivity,
-    const Plus::realProcCMField&    radSumTemp,
-    const Plus::uint32ProcCMField&  radNumPrt,
-    Plus::realProcCMField&          QpRad)
+    Plus::realProcCMField&          Qp)
 {
     heatInteractionTimer_.start();
 
@@ -159,19 +155,15 @@ void heatInteraction::calculateCoupling(
     const solidAveraging& sldVel = 
         solidAveraging_ ? solidAveraging_() : parVelocity;
 
-    // Delegate the actual Nusselt number and Stefan-Boltzmann calculations
-    // to the heatTransfer_ object, passing the appropriate distribution mapper.
+    // Delegate the actual Nusselt number calculations to the
+    // heatTransfer_ object, passing the appropriate distribution mapper.
     heatTransfer_->calculateHeatTransfer(
         fldVel,
         sldVel,
         dp, 
         Tp, 
         heatExchangeDistribute_ ? uCS().distribution() : noDistribution_(),
-        Qp,
-        emissivity,
-        radSumTemp,
-        radNumPrt,
-        QpRad);
+        Qp);
 
     heatInteractionTimer_.end();
 

@@ -48,22 +48,6 @@ bool thermalMomentumSphereUnresolvedCouplingSystem::collectFluidHeatSource()
         return false;
     }
 
-    auto allHeatRad = pDEMSystem().parFluidHeatSourceRad();
-
-    if (Plus::processor::isMaster() && allHeatRad.size() > 0)
-    {
-         std::fill(
-             allHeatRad.data(), 
-             allHeatRad.data() + allHeatRad.size(), 
-             real(0));
-    }
-
-    auto thisHeatRad = makeSpan(fluidHeatSourceRad_);
-    if (!comm.collectSum(thisHeatRad, allHeatRad)) 
-    {
-        return false;
-    }
-
     return true;
 }
 
@@ -280,62 +264,6 @@ bool thermalMomentumSphereUnresolvedCouplingSystem::distributeParticleFields()
         return false;
     }
 
-    auto allEmis  = pDEMSystem().emissivity();
-    auto thisEmis = makeSpan(emissivity_);
-    if (!comm.distribute(allEmis, thisEmis)) 
-    {
-        return false;
-    }
-
-    // Radiation's neighbourhood-sum fields are only distributed when
-    // radiation is actually enabled. The DEM side keeps these
-    // correctly zero-filled (not empty) even when disabled -- see
-    // thermalSphereDEMSystem::ensureRadiationHostMemory() -- so
-    // skipping this block is purely an efficiency choice (no MPI
-    // traffic for a mechanism nobody is using this run), not a
-    // correctness requirement on its own; local buffers are kept at
-    // their well-defined zero in the disabled case below regardless.
-    if (pDEMSystem().hasRadiation())
-    {
-        auto allRadSum  = pDEMSystem().radSumTemp();
-        auto thisRadSum = makeSpan(radSumTemp_);
-        if (!comm.distribute(allRadSum, thisRadSum)) 
-        {
-            return false;
-        }
-
-        auto allNum = pDEMSystem().radNumPrt();
-
-        std::vector<real> dNumPrtR;
-        if (Plus::processor::isMaster())
-        {
-            dNumPrtR.resize(allNum.size());
-            for (size_t i = 0; i < allNum.size(); ++i)
-            {
-                dNumPrtR[i] = static_cast<real>(allNum[i]);
-            }
-        }
-
-        std::vector<real> pNumPrtR(radNumPrt_.size(), real(0));
-        pFlow::span<real> dCountR(dNumPrtR.data(), dNumPrtR.size());
-        pFlow::span<real> pCountR(pNumPrtR.data(), pNumPrtR.size());
-        
-        if (!comm.distribute(dCountR, pCountR)) 
-        {
-            return false;
-        }
-
-        for (size_t i = 0; i < pNumPrtR.size(); ++i)
-        {
-            radNumPrt_[i] = static_cast<pFlow::uint32>(pNumPrtR[i]);
-        }
-    }
-    else
-    {
-        std::fill(radSumTemp_.begin(), radSumTemp_.end(), real(0));
-        std::fill(radNumPrt_.begin(), radNumPrt_.end(), pFlow::uint32(0));
-    }
-
     return true;
 }
 
@@ -363,18 +291,6 @@ thermalMomentumSphereUnresolvedCouplingSystem(
         this->parMapping().centerMass()),
     fluidHeatSourceConv_(
         "heatSourceConv", 
-        this->parMapping().centerMass()),
-    fluidHeatSourceRad_(
-        "heatSourceRad",  
-        this->parMapping().centerMass()),
-    emissivity_(
-        "emissivity",     
-        this->parMapping().centerMass()),
-    radSumTemp_(
-        "radSumTemp",     
-        this->parMapping().centerMass()),
-    radNumPrt_(
-        "radNumPrt",      
         this->parMapping().centerMass()),
     fluidKappa_(
         "fluidKappa",     
@@ -418,9 +334,8 @@ void thermalMomentumSphereUnresolvedCouplingSystem::calculateHeatCoupling()
     const auto& dp = this->particleDiameter();
     const auto& Tp = this->particleTemperature();
 
-    // Zero local heat source buffers before new calculation
+    // Zero local heat source buffer before new calculation
     std::fill(fluidHeatSourceConv_.begin(), fluidHeatSourceConv_.end(), 0.0);
-    std::fill(fluidHeatSourceRad_ .begin(), fluidHeatSourceRad_ .end(), 0.0);
 
     heatInteraction_.calculateCoupling(
         U,
@@ -429,11 +344,7 @@ void thermalMomentumSphereUnresolvedCouplingSystem::calculateHeatCoupling()
         parVel,
         dp,
         Tp,
-        fluidHeatSourceConv_,   
-        emissivity_,
-        radSumTemp_,
-        radNumPrt_,
-        fluidHeatSourceRad_);
+        fluidHeatSourceConv_);
 }
 
 // calculateMassCoupling(), Sp() and Su() are inherited unchanged

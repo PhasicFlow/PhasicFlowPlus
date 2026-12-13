@@ -47,11 +47,7 @@ void sphereHeatTransfer<NusseltClosureType>::calculateHeatTransfer(
     const Plus::realProcCMField&    diameter,
     const Plus::realProcCMField&    parTemperature,
     const distributionBase&         cellDistribution,  
-    Plus::realProcCMField&          Qp,                    
-    const Plus::realProcCMField&    emissivity,            
-    const Plus::realProcCMField&    radSumTemp,            
-    const Plus::uint32ProcCMField&  radNumPrt,             
-    Plus::realProcCMField&          QpRad)
+    Plus::realProcCMField&          Qp)
 {
     // Prevent source term accumulation from previous time steps
     this->setSuSpToZero();
@@ -87,14 +83,7 @@ void sphereHeatTransfer<NusseltClosureType>::calculateHeatTransfer(
     // ------------------------------------------------------------------------
     // Compile-time constants
     // ------------------------------------------------------------------------
-    constexpr Foam::scalar stefanBoltzmann = 5.670374419e-8;
     constexpr Foam::scalar pi = Foam::constant::mathematical::pi;
-
-    // Memory & Size Validation
-    const bool hasRadiation = 
-        (radNumPrt.size() == numPar) && 
-        (radSumTemp.size() == numPar) && 
-        (emissivity.size() == numPar);
 
     // ------------------------------------------------------------------------
     // Thermodynamic Bounds
@@ -179,54 +168,7 @@ void sphereHeatTransfer<NusseltClosureType>::calculateHeatTransfer(
         const Foam::scalar spConv = -hAp_conv;                
         const Foam::scalar suConv =  hAp_conv * Tp_val;       
 
-        // --------------------------------------------------------------------
-        // Radiation Calculation
-        //
-        // Modelling assumption: the carrier fluid is radiatively transparent.
-        // It neither emits nor absorbs radiation. Radiative energy travels
-        // directly between solid particles; the neighbourhood-averaged
-        // temperature T_p_avg (blended with the local fluid temperature Tf
-        // only as a proxy for the unresolved "background" beyond the nearest
-        // few neighbours) drives ONLY the particle's own absorbed radiative
-        // flux QpRad. This must NEVER be added to spConv/suConv, since those
-        // feed the fluid energy equation (Su/Sp) and the fluid must have
-        // zero net energy exchange through this mechanism.
-        //
-        // A particle with no radiating neighbours (radNumPrt == 0) correctly
-        // exchanges no radiative heat at all: there is nothing to radiate to
-        // or receive from, and the transparent fluid cannot substitute for a
-        // missing neighbour.
-        // --------------------------------------------------------------------
-        if (hasRadiation && radNumPrt[parIndx] > 0)
-        {
-            const Foam::scalar nPrt = 
-                static_cast<Foam::scalar>(radNumPrt[parIndx]);
-                
-            const Foam::scalar T_p_avg = 
-                Foam::max(radSumTemp[parIndx] / nPrt, 1.0);
-
-            const Foam::scalar T_env = ef * Tf + (1.0 - ef) * T_p_avg;
-
-            const Foam::scalar emis = 
-                Foam::min(Foam::max(emissivity[parIndx], 0.0), 1.0);
-                
-            const Foam::scalar Ap = pi * dp * dp;
-
-            const Foam::scalar hAp_rad = emis * stefanBoltzmann * Ap 
-                                       * (T_env*T_env + Tp_val*Tp_val) 
-                                       * (T_env + Tp_val);
-
-            if (QpRad.size() > parIndx)
-            {
-                QpRad[parIndx] = hAp_rad * (T_env - Tp_val);
-            }
-
-            // Deliberately NOT added to spConv/suConv
-        }
-
-        // Distribute ONLY the convective exchange to the fluid mesh.
-        // Radiative exchange (QpRad, above) never reaches the fluid
-        // energy equation - it is carried to the DEM side instead.
+        // Distribute the convective exchange to the fluid mesh.
         cellDistribution.distributeValue_OMP(
             parIndx, 
             cellIndx, 

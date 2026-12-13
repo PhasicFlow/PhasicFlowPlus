@@ -145,7 +145,7 @@ public:
             const unresolvedCouplingSystem& uCS);
 
         /**
-         * @brief Calculates convective and radiative heat exchanges.
+         * @brief Calculates the convective heat exchange.
          * @details Gathers required physical fields and delegates the actual 
          * calculation to the instantiated `heatTransfer` model, applying the 
          * user-selected distribution mapping. If this object owns its own
@@ -166,10 +166,6 @@ public:
          * @param dp            Particle diameter.
          * @param Tp            Particle temperature.
          * @param Qp            [OUT] Computed convective heat source.
-         * @param emissivity    Particle emissivity.
-         * @param radSumTemp    Sum of neighboring temperatures for radiation.
-         * @param radNumPrt     Number of neighbors considered in radiation.
-         * @param QpRad         [OUT] Computed radiative heat source.
          */
         virtual void calculateCoupling(
             const Foam::volVectorField&     U,
@@ -178,11 +174,7 @@ public:
             const solidAveraging&           parVelocity,
             const Plus::realProcCMField&    dp,
             const Plus::realProcCMField&    Tp,
-            Plus::realProcCMField&          Qp,
-            const Plus::realProcCMField&    emissivity,
-            const Plus::realProcCMField&    radSumTemp,
-            const Plus::uint32ProcCMField&  radNumPrt,
-            Plus::realProcCMField&          QpRad);
+            Plus::realProcCMField&          Qp);
 
 }; // heatInteraction
 
