@@ -136,7 +136,7 @@ void momentumInteraction::calculateCoupling
 
     virtualMass_->calculateVirtualMassForce(
         U,
-        vp,
+        uCS().particleAcceleration(),
         porosity_.particleDiameter(),
         fluidForce);
 

@@ -589,7 +589,7 @@ Drag correlation providing the dimensionless drag function $\hat{f}^d$ for inter
 
 **Formulation:**
 
-$$\hat{f}^d = \frac{10(1-\alpha)}{\alpha^2} + \alpha^2(1+1.5(1-\alpha)^{0.5}) + \frac{0.413}{24\alpha^2} \cdot \frac{\left(\frac{1}{\alpha} + 3\alpha(1-\alpha) + 8.4 Re^{-0.343}\right)}{1 + 10^{3(1-\alpha)} Re^{-0.5 + 2(1-\alpha)}} \cdot Re \quad (30)$$
+$$\hat{f}^d = \frac{10(1-\alpha)}{\alpha^2} + \alpha^2(1+1.5(1-\alpha)^{0.5}) + \frac{0.413}{24\alpha^2} \cdot \frac{\left(\frac{1}{\alpha} + 3\alpha(1-\alpha) + 8.4 Re^{-0.343}\right)}{1 + 10^{3(1-\alpha)} Re^{-0.5 - 2(1-\alpha)}} \cdot Re \quad (30)$$
 
 where $\hat{f}^d$ is the **dimensionless drag function** from this complex correlation.
 

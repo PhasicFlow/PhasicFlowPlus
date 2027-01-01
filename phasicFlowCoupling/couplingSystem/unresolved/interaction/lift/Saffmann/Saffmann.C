@@ -117,7 +117,7 @@ void pFlow::coupling::Saffmann::calculateLiftForce
                     
         // Fluid shear lift coefficient
         const Foam::scalar J = 2.255;
-        const Foam::scalar Cl_shear = (18.0/Foam::constant::mathematical::pi*Foam::constant::mathematical::pi)*
+        const Foam::scalar Cl_shear = 18.0/(Foam::constant::mathematical::pi*Foam::constant::mathematical::pi)*
                 Foam::sqrt(Sr/Rep)*J - 11.0/8.0*Sr*Foam::exp(-0.5*Rep);
 
         
@@ -126,9 +126,6 @@ void pFlow::coupling::Saffmann::calculateLiftForce
 
         dirVectorShear /= Foam::max(Foam::mag(dirVectorShear), Foam::SMALL);
         dirVectorSpin /= Foam::max(Foam::mag(dirVectorSpin), Foam::SMALL);
-
-        Foam::Info<< "dirVectorShear "<< dirVectorShear <<" Cl_shear "<<Cl_shear<<Foam::endl;
-        Foam::Info<< "dirVectorSpin " << dirVectorSpin << " Cl_spin "<<Cl_spin<<Foam::endl;
 
         Foam::vector lF = (Foam::constant::mathematical::pi/8.0*dp*dp*rho[cellI]) * uRel * uRel *
             ( 

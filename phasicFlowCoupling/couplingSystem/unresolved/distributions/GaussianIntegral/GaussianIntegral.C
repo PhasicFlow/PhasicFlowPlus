@@ -31,7 +31,7 @@ pFlow::coupling::GaussianIntegral::GaussianIntegral
 )
 :
     distribution(dict, cMesh, centerMass),
-    maxLayers_(lookupOrDefaultDict(dict, "maxLayers", static_cast<Foam::label>(1)))
+    maxLayers_(lookupOrDefaultDict(dict.subOrEmptyDict("GaussianIntegralInfo"), "maxLayers", static_cast<Foam::label>(1)))
 {
 }
 
