@@ -136,7 +136,7 @@ void pFlow::coupling::Shi2019::calculateLiftForce
             {
                 J = 2.225/Foam::pow(1 + 0.02304/eps2 ,12.77);
             }
-            Cl_shear = (18.0/Foam::constant::mathematical::pi*Foam::constant::mathematical::pi)*
+            Cl_shear = 18.0/(Foam::constant::mathematical::pi*Foam::constant::mathematical::pi)*
                 Foam::sqrt(Sr/Rep)*J - 11.0/8.0*Sr*Foam::exp(-0.5*Rep);
         }
         else

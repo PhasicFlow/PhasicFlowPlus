@@ -82,8 +82,8 @@ pFlow::coupling::Gaussian::Gaussian
 )
 :
     distribution(dict, cMesh, centerMass),	
-    standardDeviation_(lookupDict<Foam::scalar>(dict, "standardDeviation")),
-    maxLayers_(lookupOrDefaultDict<Foam::label>(dict, "maxLayers", 2))
+    standardDeviation_(lookupDict<Foam::scalar>(dict.subDict("GaussianInfo"), "standardDeviation")),
+    maxLayers_(lookupOrDefaultDict<Foam::label>(dict.subDict("GaussianInfo"), "maxLayers", 2))
 {
     
 }

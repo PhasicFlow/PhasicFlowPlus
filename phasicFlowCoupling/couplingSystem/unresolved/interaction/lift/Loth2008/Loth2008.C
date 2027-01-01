@@ -120,7 +120,6 @@ void pFlow::coupling::Loth2008::calculateLiftForce
         );
         
         // Fluid shear lift coefficient
-        Foam::Info<<"Rep "<< Rep <<Foam::endl;
         Foam::scalar Cl_shear;
         if(Rep <= 50.0)
         {
@@ -136,7 +135,7 @@ void pFlow::coupling::Loth2008::calculateLiftForce
             {
                 J = 2.225/Foam::pow(1 + 0.02304/eps2 ,12.77);
             }
-            Cl_shear = (18.0/Foam::constant::mathematical::pi*Foam::constant::mathematical::pi)*
+            Cl_shear = 18.0/(Foam::constant::mathematical::pi*Foam::constant::mathematical::pi)*
                 Foam::sqrt(Sr/Rep)*J;
         }
         else
@@ -149,9 +148,6 @@ void pFlow::coupling::Loth2008::calculateLiftForce
         
         dirVectorShear /= Foam::max(Foam::mag(dirVectorShear), Foam::SMALL);
         dirVectorSpin /= Foam::max(Foam::mag(dirVectorSpin), Foam::SMALL);
-
-        Foam::Info<< "dirVectorShear "<< dirVectorShear <<" Cl_shear "<<Cl_shear<<Foam::endl;
-        Foam::Info<< "dirVectorSpin " << dirVectorSpin << " Cl_spin "<<Cl_spin<<Foam::endl;
 
         Foam::vector lF = (Foam::constant::mathematical::pi/8.0*dp*dp*rho[cellI]) * uRel * uRel *
             ( 

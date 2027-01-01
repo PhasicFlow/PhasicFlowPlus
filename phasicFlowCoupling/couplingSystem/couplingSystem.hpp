@@ -229,6 +229,12 @@ public:
 		return particleRVelocity_;
 	}
 
+	inline
+	const Plus::realx3ProcCMField& particleAcceleration()const
+	{
+		return particleAcceleration_;
+	}
+
 	inline 
 	const Plus::procVector<box>& meshBoxes()const
 	{

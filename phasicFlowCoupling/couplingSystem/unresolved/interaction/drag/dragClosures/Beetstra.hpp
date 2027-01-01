@@ -31,7 +31,7 @@ Licence:
  * 
  * \f[
  * f = \frac{10(1-\varepsilon)}{\varepsilon^2} + \varepsilon^2(1 + 1.5\sqrt{1-\varepsilon}) + 
- * \frac{0.413}{24\varepsilon^2} \cdot \frac{(\frac{1}{\varepsilon} + 3\varepsilon(1-\varepsilon) + 8.4 \text{Re}^{-0.343})}{1 + 10^{3(1-\varepsilon)} \text{Re}^{-0.5 + 2(1-\varepsilon)}} \cdot \text{Re}
+ * \frac{0.413}{24\varepsilon^2} \cdot \frac{(\frac{1}{\varepsilon} + 3\varepsilon(1-\varepsilon) + 8.4 \text{Re}^{-0.343})}{1 + 10^{3(1-\varepsilon)} \text{Re}^{-0.5 - 2(1-\varepsilon)}} \cdot \text{Re}
  * \f]
  * 
  * where:
@@ -90,7 +90,7 @@ public:
             (0.413/24.0/ep2)*
                 (
                     (1/ep + 3*ep*ep_p + 8.4*Foam::pow(Re,-0.343)) /
-                    (1+ Foam::pow(10.0,3.0*ep_p)*Foam::pow(Re, -0.5 + 2*ep_p))
+                    (1+ Foam::pow(10.0,3.0*ep_p)*Foam::pow(Re, -0.5 - 2*ep_p))
                 )*Re;
     }
 
